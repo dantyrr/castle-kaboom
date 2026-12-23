@@ -70,3 +70,5 @@ dl { display: flex; gap: 24px; margin: 0; } dl div { display: flex; flex-directi
   #title { gap: 10px; } #title .go { min-height: 48px; } section { padding: 8px; } #over { padding-top: 6px; } .card { gap: 7px; padding: 10px 16px 14px; } .card h2 { font-size: 32px; } #over .card { width: min(560px, 100%); } #stars svg { width: 40px; } dd { font-size: 25px; } .go, .home { min-height: 46px; } .go { font-size: 27px; }
   #shop .card { width: min(780px, 100%); } #shop .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } #shop .stop { padding-block: 3px; } #shop .stop small { font-size: 13px; }
 }
+/* on a sideways screen the wind sign sits beside the pause button, so it never covers the gates */
+@media (orientation: landscape) { .mid { position: relative; } #wind { position: absolute; left: calc(100% + 8px); top: 10px; } }

@@ -15,7 +15,7 @@ GAME.castles = {
       "###DD###"]
   },
   tree: {
-    name: "Treehouse", look: "wood", text: "High up, so shots fly far. Hates fire!", hp: 1.12, hurt: { fire: 1.5 }, launcher: 4, hero: 3, reach: 4,
+    name: "Treehouse", look: "wood", text: "High up, so shots fly far. Hates fire!", hp: 1.06, hurt: { fire: 1.5 }, launcher: 4, hero: 3, reach: 4,
     rows: [
       ".LL..LL.",
       "LL^##^LL",
@@ -28,7 +28,7 @@ GAME.castles = {
       "..TTTT.."]
   },
   mud: {
-    name: "Mud Bunker", look: "mud", text: "Low and hard to hit. Bombs go splat", hp: 1.24, hurt: { blast: .82 }, launcher: 5, hero: 3,
+    name: "Mud Bunker", look: "mud", text: "Low and hard to hit. Bombs go splat", hp: 1.36, hurt: { blast: .82 }, launcher: 5, hero: 3,
     rows: [
       "..^##^..",
       ".##oo##.",
@@ -36,7 +36,7 @@ GAME.castles = {
       "#o#DD#o#"]
   },
   pillow: {
-    name: "Pillow Fort", look: "pillow", text: "Boing! Stones bounce off. Hates fire!", hp: 1.05, hurt: { punch: .72, fire: 1.5 }, launcher: 4, hero: 3,
+    name: "Pillow Fort", look: "pillow", text: "Boing! Stones bounce off. Hates fire!", hp: 1.24, hurt: { punch: .7, fire: 1.4 }, launcher: 4, hero: 3,
     rows: [
       "...##...",
       "..#oo#..",
@@ -46,7 +46,7 @@ GAME.castles = {
       "###DD###"]
   },
   cookie: {
-    name: "Gingerbread House", look: "cookie", text: "Yum! Grows back a little every turn", hp: .95, hurt: {}, heal: .025, launcher: 4, hero: 3,
+    name: "Gingerbread House", look: "cookie", text: "Yum! Grows back a little every turn", hp: 1.18, hurt: {}, heal: .03, launcher: 4, hero: 3,
     rows: [
       "...^^...",
       "..^##^..",

@@ -5,19 +5,20 @@
 A take-turns castle game for 1 or 2 players on one phone, tablet or computer. Pull back, let go, and knock down the other castle. No ads, nothing to buy with real money, no waiting, and it works without internet.
 
 <p>
-  <img src="docs/aim.jpg" width="49%" alt="Aiming a bomb over a snowy mountain at a treehouse">
-  <img src="docs/smash.jpg" width="49%" alt="A treehouse falling down after its trunk was hit">
+  <img src="docs/storm.jpg" width="49%" alt="A handful of candy corn turning into hundreds over two spooky peaks">
+  <img src="docs/smash.jpg" width="49%" alt="A castle going up in flames while its little crew float down on parachutes">
 </p>
 <p>
-  <img src="docs/castles.jpg" width="24%" alt="Picking a castle: stone, treehouse, mud bunker, pillow fort, gingerbread house or pirate ship">
-  <img src="docs/phone.jpg" width="24%" alt="Playing on a phone in the long desert">
+  <img src="docs/giant.jpg" width="49%" alt="Two castles on wheels clinging to the sides of a giant peak">
+  <img src="docs/castles.jpg" width="20%" alt="Picking a castle: stone, treehouse, mud bunker, pillow fort, gingerbread house or pirate ship">
+  <img src="docs/phone.jpg" width="20%" alt="Playing on a phone in the long desert">
 </p>
 
 ## How to play
 
 1. Press anywhere, **pull back** like a slingshot, and **let go** to shoot. A longer pull is a stronger shot. Let go close to where you started to cancel.
-2. Fly through the **gates** in the sky to change your shot: x3, BIG, FIRE, BOOM, ZOOM or extra coins. Red gates are traps, and `?` could be either!
-3. Hitting the castle earns **coins**. Spend them on better shots, or tap **Build** for a bigger launcher, repairs, stronger walls, a bubble shield or a gold mine.
+2. Aim through the tall **glass panels**: x5, x10, x20 or even x50 turn a few shots into a storm. Smaller panels are worth more but harder to hit.
+3. The hoops with balloons change your shot too: BIG, FIRE, BOOM, ZOOM or 2 coins. Red ones are traps, and `?` could be either!
 4. Some shots do a trick when you **tap** while they fly.
 5. Each hero's **super power** fills up every 4 turns.
 
@@ -25,16 +26,30 @@ The first castle to fall down loses. Knock out the bottom and the top comes down
 
 On a computer you can also use the arrow keys to aim and the space bar to shoot. P or Esc pauses.
 
+### Coins
+
+You get paid once, right after your shot, and a little receipt shows why:
+
+| You did this | Coins |
+| --- | --- |
+| Took your turn | 2 |
+| Broke blocks | 1 for every 3 blocks, up to 4 |
+| Bonked the rival hero | 2 |
+| Hit the lucky duck | 3 |
+| Flew through a coin gate | 2 |
+
+Spend them on a special shot (1 to 5 coins each time you use it), or tap **Build** for a bigger launcher, repairs, stronger walls, a bubble shield or a gold mine. Stones are always free, and building doesn't use up your turn.
+
 ## What's in it
 
 | | |
 | --- | --- |
-| **Ways to play** | 2 players taking turns, or a 1 player adventure with 8 battles, 2 difficulties and a secret hero |
-| **Heroes** | Sir Stonewall (tough castle), Boomer Bess (bigger explosions), Goldie Pockets (more coins), Eagle-Eye Finn (sees where shots land), Nana Nail (mends the castle), Captain Boom (shoots harder), and one secret |
+| **Ways to play** | 2 players taking turns, or a 1 player adventure with 10 battles, 2 difficulties and a secret hero |
+| **Heroes** | Sir Stonewall (tough castle), Boomer Bess (bigger explosions), Goldie Pockets (2 extra coins every turn), Eagle-Eye Finn (sees where shots land), Nana Nail (mends the castle), Captain Boom (shoots harder), and one secret |
 | **Castles** | Stone castle, treehouse, mud bunker, pillow fort, gingerbread house, pirate ship |
-| **Shots** | Stone, bouncy ball, pebble bag, bomb, fire pot, stink bomb, cow, anvil, rocket |
+| **Shots** | Stones, candy corn, bouncy balls, bomb, fire pot, stink bomb, cow (or a whole herd), anvil, rockets |
 | **Launchers** | Slingshot, catapult, cannon, dragon cannon |
-| **Lands** | Green meadow, tall mountain, windy islands, long desert, spooky cliffs, hot volcano, the moon |
+| **Lands** | Green meadow, tall mountain, windy islands, long desert, spooky cliffs, hot volcano, the moon, pumpkin peaks, the giant peak |
 
 ## Play without internet
 
@@ -58,7 +73,7 @@ Everything you might want to change is in small text files:
 
 Open `index.html` to try your change. When you like it, run `node tools/pack.js` so the one-file version and the offline version get it too.
 
-`node tools/bots.js lands` (or `castles`, `heroes`, `adventure`) makes robot players fight many battles to check that the game is still fair.
+`node tools/bots.js lands` (or `castles`, `heroes`, `adventure`, `coins`) makes robot players fight many battles to check that the game is still fair.
 
 ## Credits
 

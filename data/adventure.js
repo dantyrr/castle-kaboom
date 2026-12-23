@@ -1,11 +1,13 @@
 /* ADVENTURE. The battles for one player, in order. hp = how tough the rival's castle is, coins = rival's extra coins. */
 GAME.adventure = [
-  { id: "a1", land: "meadow",   hero: "nana",      castle: "mud",    hp: .7,  coins: 0,  says: "Get off my flowers!" },
-  { id: "a2", land: "mountain", hero: "stonewall", castle: "stone",  hp: .75, coins: 0,  says: "None shall pass my mountain!" },
-  { id: "a3", land: "islands",  hero: "boom",      castle: "ship",   hp: .85, coins: 5,  says: "Arrr! Prepare to go BOOM!" },
-  { id: "a4", land: "desert",   hero: "goldie",    castle: "cookie", hp: .9,  coins: 10, says: "You will never reach my cookies!" },
-  { id: "a5", land: "cliffs",   hero: "finn",      castle: "tree",   hp: .95, coins: 10, says: "I can see you from here..." },
-  { id: "a6", land: "volcano",  hero: "bess",      castle: "pillow", hp: 1,   coins: 15, says: "It's about to get hot!" },
-  { id: "a7", land: "moon",     hero: "nana",      castle: "tree",   hp: 1.05, coins: 20, says: "One small step for Nana!" },
-  { id: "a8", land: "mountain", hero: "kaboom",    castle: "stone",  hp: 1.2, coins: 25, says: "I am the KING of KABOOM!", last: true }
+  { id: "b1", land: "meadow",   hero: "nana",      castle: "mud",    hp: .7,  coins: 0,  says: "Get off my flowers!" },
+  { id: "b2", land: "mountain", hero: "stonewall", castle: "stone",  hp: .75, coins: 0,  says: "None shall pass my mountain!" },
+  { id: "b3", land: "peaks",    hero: "bess",      castle: "cookie", hp: .8,  coins: 0,  says: "Trick or treat or KABOOM!" },
+  { id: "b4", land: "islands",  hero: "boom",      castle: "ship",   hp: .8, coins: 1,  says: "Arrr! Prepare to go BOOM!" },
+  { id: "b5", land: "desert",   hero: "goldie",    castle: "cookie", hp: .72,  coins: 1, says: "You will never reach my cookies!" },
+  { id: "b6", land: "cliffs",   hero: "finn",      castle: "tree",   hp: .8, coins: 1, says: "I can see you from here..." },
+  { id: "b7", land: "giant",    hero: "stonewall", castle: "mud",    hp: .66,   coins: 1, says: "Don't look down!" },
+  { id: "b8", land: "volcano",  hero: "bess",      castle: "pillow", hp: .74,   coins: 2, says: "It's about to get hot!" },
+  { id: "b9", land: "moon",     hero: "nana",      castle: "tree",   hp: .85, coins: 2, says: "One small step for Nana!" },
+  { id: "b10", land: "giant",   hero: "kaboom",    castle: "stone",  hp: .84, coins: 3, says: "I am the KING of KABOOM!", last: true }
 ];

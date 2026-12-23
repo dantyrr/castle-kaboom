@@ -28,7 +28,11 @@
   const FX = {
     stretch: [70, (t, a = 0) => tone(t, 130 + a * 260, .06, { type: "triangle", vol: .1 })],
     twang: [0, t => { tone(t, 190, .22, { type: "triangle", to: 70, vol: .3 }); hiss(t, .16, { type: "bandpass", f: 700, to: 2600, vol: .25 }); }],
-    cannon: [0, t => { hiss(t, .35, { f: 1200, to: 80, vol: .5 }); tone(t, 120, .3, { type: "sine", to: 34, vol: .5 }); }],
+    pew: [40, t => { const f = 250 + Math.random() * 60; tone(t, f, .12, { type: "triangle", to: 90, vol: .2 }); hiss(t, .07, { type: "bandpass", f: 1500, vol: .14 }); }],
+    pop2: [55, t => { const f = 140 + Math.random() * 60; hiss(t, .2, { f: 1500, to: 90, vol: .34 }); tone(t, f, .18, { type: "sine", to: 40, vol: .34 }); }],
+    storm: [0, (t, a = .4) => { hiss(t, .9 + a, { type: "bandpass", f: 500, to: 2800, q: .8, vol: .3 }); tune(t, [52, 59, 64, 68, 71, 76, 80].slice(0, 4 + Math.round(a * 3)), .055, { type: "sawtooth", vol: .13 }); }],
+    quack: [0, t => { for (const d of [0, .16]) tone(t + d, 520, .13, { type: "sawtooth", to: 300, vol: .16 }); tune(t + .3, [83, 88], .07, { type: "triangle", vol: .14 }); }],
+    cannon: [35, t => { hiss(t, .35, { f: 1200, to: 80, vol: .5 }); tone(t, 120, .3, { type: "sine", to: 34, vol: .5 }); }],
     boom: [60, t => { hiss(t, .55, { f: 1300, to: 60, vol: .6 }); tone(t, 110, .45, { type: "sine", to: 28, vol: .55 }); }],
     thud: [60, t => { tone(t, 120, .14, { type: "sine", to: 45, vol: .4 }); hiss(t, .1, { f: 500, to: 120, vol: .3 }); }],
     crack: [45, t => { const f = 500 + Math.random() * 500; hiss(t, .08, { type: "bandpass", f: f * 2, vol: .35 }); tone(t, f, .06, { type: "triangle", to: f * .6, vol: .14 }); }],
