@@ -1,0 +1,65 @@
+# Castle Kaboom
+
+## ▶ [Play it now: dantyrr.github.io/castle-kaboom](https://dantyrr.github.io/castle-kaboom/)
+
+A take-turns castle game for 1 or 2 players on one phone, tablet or computer. Pull back, let go, and knock down the other castle. No ads, nothing to buy with real money, no waiting, and it works without internet.
+
+<p>
+  <img src="docs/aim.jpg" width="49%" alt="Aiming a bomb over a snowy mountain at a treehouse">
+  <img src="docs/smash.jpg" width="49%" alt="A treehouse falling down after its trunk was hit">
+</p>
+<p>
+  <img src="docs/castles.jpg" width="24%" alt="Picking a castle: stone, treehouse, mud bunker, pillow fort, gingerbread house or pirate ship">
+  <img src="docs/phone.jpg" width="24%" alt="Playing on a phone in the long desert">
+</p>
+
+## How to play
+
+1. Press anywhere, **pull back** like a slingshot, and **let go** to shoot. A longer pull is a stronger shot. Let go close to where you started to cancel.
+2. Fly through the **gates** in the sky to change your shot: x3, BIG, FIRE, BOOM, ZOOM or extra coins. Red gates are traps, and `?` could be either!
+3. Hitting the castle earns **coins**. Spend them on better shots, or tap **Build** for a bigger launcher, repairs, stronger walls, a bubble shield or a gold mine.
+4. Some shots do a trick when you **tap** while they fly.
+5. Each hero's **super power** fills up every 4 turns.
+
+The first castle to fall down loses. Knock out the bottom and the top comes down too!
+
+On a computer you can also use the arrow keys to aim and the space bar to shoot. P or Esc pauses.
+
+## What's in it
+
+| | |
+| --- | --- |
+| **Ways to play** | 2 players taking turns, or a 1 player adventure with 8 battles, 2 difficulties and a secret hero |
+| **Heroes** | Sir Stonewall (tough castle), Boomer Bess (bigger explosions), Goldie Pockets (more coins), Eagle-Eye Finn (sees where shots land), Nana Nail (mends the castle), Captain Boom (shoots harder), and one secret |
+| **Castles** | Stone castle, treehouse, mud bunker, pillow fort, gingerbread house, pirate ship |
+| **Shots** | Stone, bouncy ball, pebble bag, bomb, fire pot, stink bomb, cow, anvil, rocket |
+| **Launchers** | Slingshot, catapult, cannon, dragon cannon |
+| **Lands** | Green meadow, tall mountain, windy islands, long desert, spooky cliffs, hot volcano, the moon |
+
+## Play without internet
+
+- **Tablet or phone:** open the play link once while online, then choose **Add to Home Screen** (iPhone and iPad: the Share button in Safari. Android: the menu in Chrome). After that it opens like an app, even in airplane mode.
+- **Computer:** download [`dist/castle-kaboom.html`](dist/castle-kaboom.html) and double-click it. The whole game is in that one file.
+
+## Change the game
+
+Everything you might want to change is in small text files:
+
+| To change | Edit |
+| --- | --- |
+| Coins, prices, castle strength, launcher power, how good the computer is | `config/balance.js` |
+| Colors, words, title, and your own pictures or sounds | `config/theme.js` |
+| Shots | `data/weapons.js` |
+| Gates | `data/gates.js` |
+| Heroes and castles | `data/heroes.js`, `data/castles.js` |
+| Lands and the shape of the ground | `data/lands.js` |
+| The adventure battles | `data/adventure.js` |
+| Music | `data/music.js` |
+
+Open `index.html` to try your change. When you like it, run `node tools/pack.js` so the one-file version and the offline version get it too.
+
+`node tools/bots.js lands` (or `castles`, `heroes`, `adventure`) makes robot players fight many battles to check that the game is still fair.
+
+## Credits
+
+Made with Claude Code. The art, music and sounds are all drawn and played by the code. Fonts: Pirata One and Kalam, both under the SIL Open Font License.

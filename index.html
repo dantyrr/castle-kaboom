@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Castle Kaboom</title>
+<meta name="description" content="Pull back, aim and knock down the other castle. A take-turns castle game for 1 or 2 players. No ads.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7fd0ee">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="title">
+<canvas id="game" aria-label="The battle"></canvas>
+<div id="hud" hidden>
+  <div class="side" id="h0"><img alt=""><div><b></b><div class="bar" role="meter" aria-label="Castle"><i></i></div><span class="coins"></span></div></div>
+  <div class="mid"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><span id="wind"></span></div>
+  <div class="side right" id="h1"><img alt=""><div><b></b><div class="bar" role="meter" aria-label="Castle"><i></i></div><span class="coins"></span></div></div>
+</div>
+<div id="tray" hidden>
+  <div id="weapons" role="group" aria-label="Things to throw"></div>
+  <button id="superBtn"><span class="fill"></span><img alt=""><b></b></button>
+  <button id="buildBtn"><img alt=""><b>Build</b></button>
+</div>
+<section id="title" hidden>
+  <h1 id="name">Castle Kaboom</h1>
+  <button class="go" data-players="1">1 Player</button>
+  <button class="go blue" data-players="2">2 Players</button>
+  <button class="home" id="sound"></button>
+</section>
+<section id="pick" hidden><div class="sheet">
+  <header><button class="home back">Back</button><h2 id="pickTitle"></h2></header>
+  <div class="cards" id="heroes"></div>
+  <p id="heroInfo" aria-live="polite"></p>
+  <h3>Pick your castle</h3>
+  <div class="cards" id="castles"></div>
+  <div class="foot"><button class="go" id="picked"></button></div>
+</div></section>
+<section id="map" hidden><div class="sheet">
+  <header><button class="home back">Back</button><h2>Adventure</h2></header>
+  <fieldset class="picks" id="levels" aria-label="How hard?"></fieldset>
+  <div class="list" id="battles"></div>
+</div></section>
+<section id="lands" hidden><div class="sheet">
+  <header><button class="home back">Back</button><h2>Where will you battle?</h2></header>
+  <div class="list" id="landList"></div>
+</div></section>
+<section id="shop" hidden><div class="card">
+  <h2>Build shop</h2><p id="purse"></p><div class="list" id="offers"></div><button class="go" id="shopDone">Done</button>
+</div></section>
+<section id="paused" hidden><div class="card"><h2>Tea break!</h2><p>The castles are resting.</p><button class="go" id="resume">Keep playing</button><div class="row"><button class="home" id="retry">Start over</button><button class="home quit">Leave battle</button></div><button class="home" id="sound2"></button></div></section>
+<section id="over" hidden><div class="card">
+  <h2 id="overTitle"></h2>
+  <div id="stars" aria-hidden="true"></div>
+  <p id="overNote"></p>
+  <dl id="stats"></dl>
+  <div class="row"><button class="go" id="again"></button><button class="home" id="replay">Play again</button><button class="home quit" id="leave"></button></div>
+</div></section>
+<script src="config/theme.js"></script>
+<script src="config/balance.js"></script>
+<script src="data/weapons.js"></script>
+<script src="data/gates.js"></script>
+<script src="data/heroes.js"></script>
+<script src="data/castles.js"></script>
+<script src="data/lands.js"></script>
+<script src="data/adventure.js"></script>
+<script src="data/music.js"></script>
+<script src="src/util.js"></script>
+<script src="src/game.js"></script>
+<script src="src/pen.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
