@@ -30,13 +30,13 @@ GAME.theme = {
   /* Every word the game says */
   words: {
     teams: ["Red", "Blue"], you: "You",
-    turn: name => name + "'s turn!", yourTurn: "Your turn!", thinking: name => name + " is aiming...",
+    turn: name => name + "'s turn!", yourTurn: "Your turn!", thinking: name => name + " is aiming...", go: "Go!",
     hintAim: "Press, pull back, and let go!",
     hintShop: "Spend your coins! Pick a new shot, or tap Build.",
     second: (a, b) => a + " shoots first, so " + b + " gets a bubble shield",
     pay: { turn: () => "Taking your turn", blocks: n => n + " blocks broken", bonk: () => "Bonked the hero", duck: () => "Lucky duck!", gate: () => "Coin gate", mine: () => "Gold mine", pockets: () => "Goldie's pockets" },
     coins: c => "You get " + c.turn + " for every turn, 1 for every " + c.blocks + " blocks you break (up to " + c.most + "), " + c.bonk + " for a bonk and " + c.duck + " for the lucky duck.",
-    booms: ["BOOM!", "KABOOM!", "BLAM!", "KAPOW!"], cracks: ["CRACK!", "BONK!", "SMASH!", "CRUNCH!"], bonk: "BONKED! ", dizzy: "SO STINKY!", splash: "SPLOOSH!", moo: "MOO!", miss: "Whoops!", bubble: "POP! Blocked!", heat: "Things are heating up! Shots hit harder!", burn: "Still burning!",
+    booms: ["BOOM!", "KABOOM!", "BLAM!", "KAPOW!"], cracks: ["CRACK!", "BONK!", "SMASH!", "CRUNCH!"], bonk: "BONKED! ", dizzy: "SO STINKY!", splash: "SPLOOSH!", moo: "MOO!", miss: "Whoops!", floats: "Bye-bye!", bubble: "POP! Blocked!", heat: "Things are heating up! Shots hit harder!", burn: "Still burning!",
     win: name => name + " wins!", youWin: "Your castle stands!", youLose: "Your castle fell down!",
     help: n => "You get " + n + " extra coins. Try again!"
   }

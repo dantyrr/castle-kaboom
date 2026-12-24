@@ -18,8 +18,8 @@
     wall = H > W * 1.05; gy = wall ? H - 176 - Math.min(90, H * .09) : H - 92 - Math.min(60, H * .07);
     const p = g.me(), base = g.land.cling ? -10 : p.footY * .8, topY = Math.min(p.mid.y - 270, ...g.gates.map(q => q.y - q.h / 2 - (GAME.gates[q.kind].times ? 14 : 46)), g.duck ? g.duck.y - 40 : 0), room = gy - (wall ? 92 : 62);
     const all = Math.min(W / (g.width + 30), room / (base - topY)), near = wall ? Math.max(all, Math.min(W / 760, room / (base - topY))) : all; let z = near, x = g.width / 2;
-    const side = q => q.dir > 0 ? W / z / 2 - 20 : g.width - W / z / 2 + 20, live = g.balls.filter(b => !b.done && !(b.wait > 0)).sort((a, b) => (b.x - a.x) * p.dir).slice(0, 60), mean = k => live.reduce((n, b) => n + b[k], 0) / live.length;
-    if (g.phase === "aim") { z = near + (all - near) * (g.t < 2 || speech ? 1 : clamp((ui.aim?.power || 0) * 1.6, 0, 1)); x = side(p); }
+    const side = q => q.dir > 0 ? W / z / 2 - 20 : g.width - W / z / 2 + 20, up = g.balls.filter(b => !b.done && !(b.wait > 0)), live = (up.some(b => !b.floats) ? up.filter(b => !b.floats) : up).sort((a, b) => (b.x - a.x) * p.dir).slice(0, 60), mean = k => live.reduce((n, b) => n + b[k], 0) / live.length;
+    if (g.phase === "aim") { z = near + (all - near) * (g.t < 2 || speech || ui.wait > .3 ? 1 : clamp((ui.aim?.power || 0) * 1.6, 0, 1)); x = side(p); }
     else if (g.phase === "fly") { z = wall ? Math.max(all, W / 900) : Math.max(all, Math.min(W / 1250, 1)); x = live.length ? mean("x") + p.dir * 60 : p.mid.x; }
     else if (g.lastHit) { z = wall ? Math.max(all, W / 700) : Math.max(all, Math.min(W / 1150, 1.05)); x = g.phase === "over" ? g.players[1 - g.winner].mid.x : g.lastHit.x; }
     const half = W / z / 2; x = half * 2 >= g.width + 30 ? g.width / 2 : clamp(x, half - 20, g.width - half + 20); let y = base - (gy - H / 2) / z;
@@ -119,8 +119,9 @@
   }
 
   /* ---------- sky gates: a hoop held up by balloons ---------- */
+  const grow = (q, y) => { const t = q.show ?? 0, k = t < 1 ? Math.max(.01, 1 - (1 - t) ** 3 + Math.sin(t * Math.PI) * .16) : 1; if (k !== 1) { ctx.translate(q.x, y); ctx.scale(k, k); ctx.translate(-q.x, -y); } };   // new gates pop up
   function hoop(q, front) {
-    const d = GAME.gates[q.kind], y = q.y + (calm ? 0 : Math.sin(clock * 1.6 + q.id) * 4), h = q.h / 2, col = C[d.color]; ctx.save(); if (q.used) ctx.globalAlpha = .35; ctx.lineCap = "round";
+    const d = GAME.gates[q.kind], y = q.y + (calm ? 0 : Math.sin(clock * 1.6 + q.id) * 4), h = q.h / 2, col = C[d.color]; ctx.save(); grow(q, y); if (q.used) ctx.globalAlpha = .35; ctx.lineCap = "round";
     const arc = () => { ctx.beginPath(); ctx.ellipse(q.x, y, 19, h, 0, front ? -Math.PI / 2 : Math.PI / 2, front ? Math.PI / 2 : Math.PI * 1.5); };
     for (const [w, c] of [[13, mood.ink], [8.5, col], [2.4, "rgba(255,255,255,.65)"]]) { ctx.lineWidth = w; ctx.strokeStyle = c; arc(); ctx.stroke(); }
     if (!front) { S.draw(ctx, "balloonRed", q.x - 13, y - h - 24, { k: K, s: 1.1, rot: -.12 }); S.draw(ctx, "balloonBlue", q.x + 13, y - h - 24, { k: K, s: 1.1, rot: .12 }); }
@@ -129,12 +130,13 @@
   /* The glass number panels. Shots go in the back and pour out of the front. */
   const PANEL = 25;
   function panel(q, front) {
-    const d = GAME.gates[q.kind], y = q.y + (calm ? 0 : Math.sin(clock * 1.6 + q.id) * 4), h = q.h / 2, k = 1 + (q.pulse > 0 ? q.pulse * .9 : 0), col = C[d.color]; ctx.save(); ctx.translate(q.x, y); ctx.scale(k, 1 + (k - 1) * .5);
+    const d = GAME.gates[q.kind], y = q.y + (calm ? 0 : Math.sin(clock * 1.6 + q.id) * 4), h = q.h / 2, k = 1 + (q.pulse > 0 ? q.pulse * .9 : 0), col = C[d.color]; ctx.save(); grow(q, y); ctx.translate(q.x, y); ctx.scale(k, 1 + (k - 1) * .5);
     if (!front) { ctx.globalAlpha = .4; ctx.fillStyle = col; ctx.fillRect(-PANEL, -h, PANEL * 2, h * 2); ctx.restore(); return; }
     ctx.globalAlpha = q.used && !(q.pulse > 0) ? .35 : .5; ctx.fillStyle = col; ctx.fillRect(-PANEL, -h, PANEL * 2, h * 2); ctx.globalAlpha = .45; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(-14, -h); ctx.lineTo(-3, -h); ctx.lineTo(-16, h); ctx.lineTo(-PANEL, h); ctx.lineTo(-PANEL, h * .6); ctx.fill(); ctx.globalAlpha = 1;
     const p = new GAME.Pen(ctx, q.id * 7 + K, mood.ink, .6); p.shape([[-PANEL, -h], [PANEL, -h], [PANEL, h], [-PANEL, h]], { w: 2 }); for (const s of [-1, 1]) p.shape([[-PANEL - 4, s * h - 5], [PANEL + 4, s * h - 5], [PANEL + 4, s * h + 5], [-PANEL - 4, s * h + 5]], { fill: col, w: 2.2 }); ctx.restore();
   }
   function gateSign(q) {
+    if (!(q.show > .6)) return;
     if (GAME.gates[q.kind].times) { const u = clamp(cam.z * 1.55, .62, 1.3), hot = q.pulse > 0 ? 1.18 : 1; text(GAME.gates[q.kind].label, sx(q.x), sy(q.y + (calm ? 0 : Math.sin(clock * 1.6 + q.id) * 4)) + 2, 30 * u * hot, { fill: "#fff", line: 8 * u, a: q.used && !(q.pulse > 0) ? .6 : 1 }); return; }
     if (q.used) return; const d = GAME.gates[q.kind], x = sx(q.x), y = sy(q.y + q.h / 2 + 4) + 8, u = clamp(cam.z * 1.5, .72, 1.15), p = new GAME.Pen(ctx, q.id * 9 + K, mood.ink, .7), w = (d.mystery ? 22 : 38) * u, h = 14 * u; p.shape([[x - w, y - h], [x + w, y - h], [x + w - 3, y + h], [x - w + 3, y + h]], { fill: C[d.color], w: 2 });
     if (d.icon) S.draw(ctx, d.icon, x - w * .55, y, { k: K, s: u }); text(d.label, x + (d.icon ? w * .25 : 0), y + 1, 21 * u, { line: 4.5 * u, max: w * (d.icon ? 1.1 : 1.8) });
@@ -143,11 +145,12 @@
   /* ---------- shots ---------- */
   let g_balls = 1;
   function trails(g) {   // smoke and fire behind every shot, painted all at once so hundreds stay fast
-    const live = g.balls.filter(b => !b.done && !(b.wait > 0) && !(b.walk > 0)); g_balls = Math.max(1, live.length); if (!live.length) return; const wide = live.reduce((n, b) => n + b.r * Math.min(1.4, clamp(.62 / cam.z, 1, 1.7)), 0) / live.length; ctx.lineCap = "round";
+    const live = g.balls.filter(b => !b.done && !(b.wait > 0) && !(b.walk > 0) && !b.floats); g_balls = Math.max(1, live.length); if (!live.length) return; const wide = live.reduce((n, b) => n + b.r * Math.min(1.4, clamp(.62 / cam.z, 1, 1.7)), 0) / live.length; ctx.lineCap = "round";
     for (const [len, w, c, a] of [[.24, 1.9, mood.stars ? "#8a8fae" : "#5d5450", .36], [.11, 1.6, "#ff9a4d", .55], [.045, .9, "#ffe08a", .8]]) { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = wide * w; ctx.beginPath(); for (const b of live) { const t = Math.min(len, b.age); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - b.vx * t, b.y - b.vy * t + 260 * t * t); } ctx.stroke(); } ctx.globalAlpha = 1;
   }
   function shot(b) {
     const up = clamp(.62 / cam.z, 1, 1.7) * (b.share < .05 ? 1.12 : 1), go = Math.sign(b.vx) || b.dir, name = b.type; let rot = 0; if (name === "candy") rot = Math.atan2(b.vy, Math.abs(b.vx)) + Math.PI / 2; else if (name === "rocket") rot = Math.atan2(b.vy, Math.abs(b.vx)); else if (name === "cow") rot = b.walk > 0 ? Math.sin(clock * 16) * .09 : clamp(b.vy / 900, -.6, .6) + Math.sin(b.age * 6) * .15; else if (name !== "anvil") rot = b.age * 9 + b.id;
+    if (b.floats) { const s = up * Math.max(.75, Math.min(1.5, b.scale)), sway = Math.sin(b.age * 2.4 + b.id) * .16; ctx.save(); ctx.globalAlpha = clamp((b.floatFor ?? 1) * 2.5, 0, 1); ctx.translate(b.x, b.y); ctx.rotate(sway); S.draw(ctx, b.id % 2 ? "balloonRed" : "balloonBlue", 0, -(b.r * up * .7 + 21 * s), { k: K, s }); S.draw(ctx, name, 0, 0, { k: K, s: b.scale * up, rot: 0, flip: go }); ctx.restore(); return; }
     S.draw(ctx, name, b.x, b.y - (b.walk > 0 ? Math.abs(Math.sin(clock * 12)) * 5 : 0), { k: K, s: b.scale * up, rot, flip: go }); if (b.fire && name !== "fire") S.draw(ctx, "flame", b.x - go * 4, b.y - 14 * b.scale, { k: K, s: .9 * b.scale * up, rot: .2 });
     if (Math.random() < Math.min(.55, 14 / g_balls) && !calm) puffs.push({ x: b.x, y: b.y, r: 4 * b.scale + Math.random() * 3, t: 0, life: b.fire || name === "rocket" ? .55 : .35, c: b.fire || name === "rocket" ? "#ffb35c" : b.stink ? "#bfe06a" : "#fffaf0" });
   }
@@ -158,7 +161,7 @@
       const t = g.trace(p, p.weapon, ui.aim.angle, ui.aim.power, { seconds: g.aimSeconds(p) }); for (let i = 8, n = 0; i < t.pts.length; i += 8, n++) { const r = Math.max(2, 5.4 - n * .16); ctx.beginPath(); ctx.arc(sx(t.pts[i]), sy(t.pts[i + 1]), r, 0, 7); ctx.fillStyle = C.paper; ctx.fill(); ctx.strokeStyle = mood.ink; ctx.lineWidth = 1.8; ctx.stroke(); }
       if (ui.aim.from) { const { from: a, to: b } = ui.aim; ctx.lineCap = "round"; ctx.globalAlpha = .75; ctx.strokeStyle = mood.ink; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.strokeStyle = C.paper; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1; for (const [q, r, c] of [[a, 9, C.paper], [b, 17, C.yellow]]) { ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = mood.ink; ctx.lineWidth = 2.4; ctx.stroke(); } }
       const at = g.launcherAt(p), x = clamp(sx(at.x), 70, W - 70), y = Math.max(sy(at.y) - 74, wall ? 100 : 78); text("Power " + Math.round(ui.aim.power * 100), x, y, 22, { fill: ui.aim.power > .95 ? "#ff9d5c" : C.paper }); if (p.dizzy > 0) text("Dizzy! No dots", x, y - 24, 18, { fill: "#d4f07a" });
-    } else if (ui.teach && !speech && !banner) {   // a little hand shows how to pull
+    } else if (ui.teach && !speech && !banner && !(ui.wait > 0)) {   // a little hand shows how to pull
       const t = (clock * .55) % 1, k = t < .55 ? t / .55 : t < .8 ? 1 : 0, x0 = p.dir > 0 ? W * .5 : W * .5, y0 = gy - H * .3, x = x0 - p.dir * 90 * k, y = y0 + 62 * k; ctx.globalAlpha = t > .8 ? 1 - (t - .8) * 5 : 1; ctx.strokeStyle = mood.ink; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke(); ctx.strokeStyle = C.paper; ctx.lineWidth = 4; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 17, 0, 7); ctx.fillStyle = C.yellow; ctx.fill(); ctx.strokeStyle = mood.ink; ctx.lineWidth = 2.6; ctx.stroke(); ctx.globalAlpha = 1; text(TH.words.hintAim, W / 2, y0 - 36, Math.min(28, W / 15));
     }
   }
@@ -199,7 +202,7 @@
         case "land": A.play("crumble"); shake = Math.max(shake, 4); puffs.push({ x: e.x, y: e.y + 12, r: 10, t: 0, life: .5, c: "#efe3cc" }); break;
         case "bounce": A.play("boing"); rings.push({ x: e.x, y: e.y, r: 18, t: 0, color: "#ff9dc4", thin: true }); break;
         case "tap": A.play(e.how === "hop" ? "moo" : "pop"); rings.push({ x: e.x, y: e.y, r: 34, t: 0, color: "#fff6dc", thin: true }); break;
-        case "gate": A.play(e.trap ? "trap" : "gate"); if (GAME.gates[e.kind].times) { slow = .5; A.play("storm", GAME.gates[e.kind].times / 50); say(GAME.gates[e.kind].label + "!", e.x, e.y - 70, 40 + GAME.gates[e.kind].times * .5, { title: true, fill: C[GAME.gates[e.kind].color], life: 1.5 }); shake = 6; rings.push({ x: e.x, y: e.y, r: 110, t: 0, color: "#fff", thin: true }); break; } rings.push({ x: e.x, y: e.y, r: 70, t: 0, color: C[GAME.gates[e.kind].color], thin: true }); say((e.trap ? "Uh-oh! " : "") + GAME.gates[e.kind].label + (e.trap ? "" : "!"), e.x, e.y - 50, 32, { fill: C[GAME.gates[e.kind].color], life: 1.4 }); fling(8, e.x, e.y, C[GAME.gates[e.kind].color], .7); break;
+        case "gate": A.play(e.trap ? "trap" : "gate"); if (GAME.gates[e.kind].times) { slow = .5; A.play("storm", GAME.gates[e.kind].times / 50); say(GAME.gates[e.kind].label + "!", e.x, e.y - 70, 40 + GAME.gates[e.kind].times * .5, { title: true, fill: C[GAME.gates[e.kind].color], life: 1.5 }); shake = 6; rings.push({ x: e.x, y: e.y, r: 110, t: 0, color: "#fff", thin: true }); break; } rings.push({ x: e.x, y: e.y, r: 70, t: 0, color: C[GAME.gates[e.kind].color], thin: true }); say(e.kind === "feather" ? w.floats : (e.trap ? "Uh-oh! " : "") + GAME.gates[e.kind].label + (e.trap ? "" : "!"), e.x, e.y - 50, 32, { fill: C[GAME.gates[e.kind].color], life: 1.4 }); fling(8, e.x, e.y, C[GAME.gates[e.kind].color], .7); break;
         case "coins": if (e.n > 0) { A.play("coin"); const at = e.x != null ? e : g.heroAt(g.players[e.side]); say("+" + e.n + " coins", at.x, at.y - 92, 24, { fill: C.yellow, life: 1.4 }); for (let i = 0; i < Math.min(8, e.n + 1); i++) bits.push({ x: at.x, y: at.y - 20, vx: (r() - .5) * 160, vy: -160 - r() * 160, r: 0, vr: 0, name: "coin", t: 0, life: .9 }); } break;
         case "bonk": A.play("bonk"); say(w.bonk, e.x, e.y - 50, 36, { title: true, fill: C.yellow, life: 1.5 }); for (let i = 0; i < 6; i++) bits.push({ x: e.x, y: e.y, vx: (r() - .5) * 260, vy: -r() * 260, r: 0, vr: 6, name: "star", t: 0, life: 1 }); break;
         case "dizzy": say(w.dizzy, e.x, e.y - 70, 32, { title: true, fill: "#d4f07a", life: 1.6 }); break;
@@ -211,13 +214,14 @@
         case "burn": A.play("fire"); say(w.burn, e.x, e.y - 90, 26, { fill: "#ffb35c", life: 1.4 }); break;
         case "buy": A.play(["fix", "walls"].includes(e.id) ? "build" : "buy"); { const h = g.heroAt(g.players[e.side]), o = GAME.balance.build[e.id]; say(e.id === "launcher" ? GAME.balance.launchers[g.players[e.side].tier].name + "!" : o.name + "!", h.x, h.y - 60, 27, { fill: "#c9f7b0", life: 1.5 }); } break;
         case "super": A.play("super"); banner = { str: e.name + "!", side: e.side, t: 0 }; rings.push({ x: e.x, y: e.y, r: 120, t: 0, color: C.yellow, thin: true }); break;
+        case "swap": for (const q of e.old) puffs.push({ x: q.x, y: q.y, r: 24, t: 0, life: .5, c: "#fffaf0" }, { x: q.x + 12, y: q.y - 26, r: 15, t: -.06, life: .5, c: "#fffaf0" }, { x: q.x - 10, y: q.y + 26, r: 15, t: -.1, life: .5, c: "#fffaf0" }); break;
         case "heat": hint = { str: w.heat, t: 0, life: 3 }; break;
         case "over": { const p = g.players[e.side]; shake = 18; A.play("crumble"); for (const b of p.blocks) fling(2, g.bx(b), g.by(b), dirt[p.castle.look], 1.2); for (const m of crew) if (m.side === e.side && !m.gone && m.lastX != null) eject(g, m, 1.5); flyers.push({ name: p.hero.sprite, x: p.mid.x, y: p.mid.y - 40, vx: -p.dir * 60, vy: -620, r: 0, vr: 9, t: 0, open: 1.1, go: -p.dir, big: true });
           p.blocks = []; g.lastHit = { x: p.mid.x, y: p.mid.y }; finale = { side: e.side, t: 0, next: 0, n: 0 }; } break;
       }
     },
     update(dt, g, ui) {
-      clock += dt; K = calm ? 0 : Math.floor(clock * 6) % 3; if (g) { aimCamera(g, ui, dt); crewStep(g, dt); for (const q of g.gates) if (q.pulse > 0) q.pulse -= dt; } shake = Math.max(0, shake - dt * 26); slow = Math.max(0, slow - dt); if (pay && (pay.t += dt) > 3.2) pay = null;
+      clock += dt; K = calm ? 0 : Math.floor(clock * 6) % 3; if (g) { aimCamera(g, ui, dt); crewStep(g, dt); for (const q of g.gates) { if (q.pulse > 0) q.pulse -= dt; q.show = Math.min(1, (q.show ?? 0) + dt * 2.6); } } shake = Math.max(0, shake - dt * 26); slow = Math.max(0, slow - dt); if (pay && (pay.t += dt) > 3.2) pay = null;
       if ((dmg.t += dt) > .1 && dmg.n > 0) { if (words.filter(q => q.num).length < 7) say("-" + Math.max(1, Math.round(dmg.n * 3)), dmg.x + (Math.random() - .5) * 30, dmg.y - 14, 15 + Math.min(11, dmg.n * .35), { fill: "#fff", num: true, life: .8, vy: -60 }); dmg.n = dmg.t = 0; }
       if (finale) { const p = g.players[finale.side], f = finale; f.t += dt; if (f.n < 9 && (f.next -= dt) < 0) blast(p); if (Math.random() < dt * 14) puffs.push({ x: p.ox + (Math.random() - .5) * 170 * p.cos, y: p.oy + (Math.random() - .5) * 170 * p.sin - 20, r: 16 + Math.random() * 14, t: 0, life: 2, c: "#7a716b", rise: 60 }); }
       for (const b of bits) { b.t += dt; b.vy += 620 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; if (g && !b.name && b.vy > 0) { const y = g.groundY(b.x); if (b.y > y) { b.y = y; b.vy *= -.3; b.vx *= .6; b.vr *= .5; } } } bits = bits.filter(b => b.t < b.life);
@@ -240,7 +244,11 @@
       if (speech) { const h = g.heroAt(g.players[1]), w = Math.min(230, W * .56), x = clamp(sx(h.x), w / 2 + 10, W - w / 2 - 10), y = Math.max(120, sy(h.y) - 86), p = new GAME.Pen(ctx, K + 3, mood.ink, .6); ctx.globalAlpha = clamp((3.6 - speech.t) * 3, 0, 1); p.shape([[x - w / 2, y - 25], [x + w / 2, y - 25], [x + w / 2, y + 22], [x + 12, y + 22], [x + 4, y + 40], [x - 6, y + 22], [x - w / 2, y + 22]], { fill: "#fffdf5", w: 2.2 }); text(speech.str, x, y - 1, 18, { fill: mood.ink, line: 0, max: w - 20 }); ctx.globalAlpha = 1; }
       const many = g.balls.filter(b => !b.done && !(b.wait > 0)).length; if (many >= 25 && !ui.quiet) text(many + " in the air!", W / 2, wall ? 96 : ui.tap ? 84 : H - 34, Math.min(30, W / 14) * (1 + Math.min(.4, many / 700)), { title: true, fill: C.yellow });
       if (pay && pay.list.length && !ui.quiet) receipt(g);
-      if (banner) { const t = banner.t, k = t < .16 ? t / .16 : t > 1.2 ? (1.5 - t) / .3 : 1, px = Math.min(62, W / 7.4); text(banner.str, W / 2, H * (wall ? .3 : .34), px * (.7 + .3 * k), { title: true, a: k, fill: banner.side == null ? C.paper : ["#ff9d92", "#9fd0ff"][banner.side], line: px * .24 }); }
+      if (ui.wait > 0) {   /* time to hand over the phone */
+        const px = wall ? Math.min(46, W / 8.6) : Math.min(62, H / 6), str = TH.words.turn(g.me().name), n = Math.ceil(ui.wait), f = n - ui.wait, R = px * .72, col = C.teams[g.turn]; ctx.font = px + "px " + TH.fonts.title; const w = ctx.measureText(str).width, y = wall ? gy + 38 + R : gy - R - 12, cx = W / 2 + w / 2 + 12;   // down on the ground, so you can look at the new gates
+        text(str, W / 2 - R - 12, y, px, { title: true, fill: ["#ff9d92", "#9fd0ff"][g.turn], line: px * .24 });
+        ctx.save(); ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(cx, y, R, 0, TAU); ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 11; ctx.strokeStyle = mood.ink; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(cx, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(ui.wait / ui.waitFull, 0, 1)); ctx.stroke(); ctx.restore(); text(String(n), cx, y + 2, px * (f < .2 ? 1.25 - f * 1.5 : .95), { title: true, fill: col, line: 0 });
+      } else if (banner) { const t = banner.t, k = t < .16 ? t / .16 : t > 1.2 ? (1.5 - t) / .3 : 1, px = Math.min(62, W / 7.4); text(banner.str, W / 2, H * (wall ? .3 : .34), px * (.7 + .3 * k), { title: true, a: k, fill: banner.side == null ? C.paper : ["#ff9d92", "#9fd0ff"][banner.side], line: px * .24 }); }
       if (ui.tap && g.phase === "fly" && g.balls.some(b => b.tap && !b.done)) { const px = Math.min(34, W / 13); text(ui.tap, W / 2, H - (wall ? 110 : 60), px * (1 + Math.sin(clock * 9) * .05), { fill: C.yellow }); }
       if (hint) text(hint.str, W / 2, wall ? gy + 26 : gy + 20, Math.min(22, W / 17), { a: clamp((hint.life - hint.t) * 3, 0, 1), max: W - 24 });
       ctx.fillStyle = grain; ctx.fillRect(0, 0, W, H);

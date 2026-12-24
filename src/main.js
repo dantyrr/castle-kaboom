@@ -7,7 +7,7 @@
   let level = store.get("level", "easy"), quiet = store.get("quiet", false), stars = store.get("stars", {}), taught = store.get("taught", false), sides = store.get("sides", [{ hero: "stonewall", castle: "stone" }, { hero: "bess", castle: "tree" }]);
   if (!B.rivals[level]) level = "easy"; const open = id => !GAME.heroes[id].locked || Object.keys(B.rivals).some(d => stars[GAME.adventure.at(-1).id + "." + d]);
   sides = [0, 1].map(i => ({ hero: GAME.heroes[sides[i]?.hero] && open(sides[i].hero) ? sides[i].hero : ["stonewall", "bess"][i], castle: GAME.castles[sides[i]?.castle] ? sides[i].castle : ["stone", "tree"][i] }));
-  const ui = { aim: null, shop: false, teach: false, tap: "" };
+  const ui = { aim: null, shop: false, teach: false, tap: "", wait: 0, waitFull: 1 }, locked = () => ui.wait > 0;   // wait = seconds left to hand over the phone
 
   function show(m) { mode = m; document.body.dataset.mode = m; for (const id of SCREENS) $(id).hidden = id !== m; const play = ["play", "shop", "paused", "over"].includes(m); $("hud").hidden = !play; if (!play) $("tray").hidden = true; ui.shop = m === "shop"; if (m !== "play" && typed) $(m).querySelector(".go, .stop, .cardy")?.focus({ preventScroll: true }); }
 
@@ -46,21 +46,23 @@
   }
   function newTurn(first) {
     const p = g.me(); ui.aim = null; drag = keyAim = null; robot = p.ai ? { t: 0, plan: null } : null; if (!p.ai && p.weapon !== "stone" && p.coins < g.priceOf(p, p.weapon)) p.weapon = "stone";
-    if (!(first && setup.says)) V.banner(p.ai ? T.thinking(p.name) : battle ? T.yourTurn : T.turn(p.name), p.side); if (!first) A.play("turn"); tray();
-    if (first && !battle) { if (B.secondPlayerBubble) V.hint(T.second(p.name, g.foe(p).name), 3.4); } else if (!p.ai && p.shots === 1) V.hint(T.hintShop, 4);
+    ui.wait = ui.waitFull = battle || p.ai ? 0 : B.passSeconds; if (!(first && setup.says) && !locked()) V.banner(p.ai ? T.thinking(p.name) : battle ? T.yourTurn : T.turn(p.name), p.side); if (!first) A.play("turn"); tray();
+    if (first && !battle) { if (B.secondPlayerBubble) V.hint(T.second(p.name, g.foe(p).name), 3.4); } else if (!locked()) tips();
   }
+  function tips() { const p = g.me(); if (!p.ai && p.shots === 1) V.hint(T.hintShop, 4); }
+  function handOver(dt) { const was = Math.ceil(ui.wait); ui.wait = Math.max(0, ui.wait - dt); if (locked()) { if (Math.ceil(ui.wait) < was) A.play("tick"); return; } A.play("go"); V.banner(T.go, g.turn); tips(); tray(); }
   function tray() {   // what you can throw, plus the super and build buttons
-    const p = g.me(), on = g.phase === "aim" && !p.ai && ["play", "shop"].includes(mode); $("tray").hidden = !on; if (!on) return;
+    const p = g.me(), on = g.phase === "aim" && !p.ai && ["play", "shop"].includes(mode); $("tray").hidden = !on; if (!on) return; $("tray").inert = locked(); $("tray").classList.toggle("wait", locked());
     const at = $("weapons").scrollLeft; $("weapons").innerHTML = Object.entries(GAME.weapons).map(([id, w]) => `<button class="chip ${p.weapon === id ? "on" : ""} ${p.coins < w.price ? "poor" : ""}" data-weapon="${id}" aria-pressed="${p.weapon === id}"><img alt="" src="${S.picture(id)}"><b>${w.name}</b><span class="price ${w.price ? "" : "free"}">${w.price || "Free"}</span></button>`).join(""); $("weapons").scrollLeft = at;
     const ready = g.superReady(p); $("superBtn").classList.toggle("ready", ready); $("superBtn").querySelector(".fill").style.height = p.charge / B.superTurns * 100 + "%"; $("superBtn").querySelector("img").src = S.picture(p.hero.sprite); $("superBtn").querySelector("b").textContent = p.hero.super.name; $("buildBtn").querySelector("img").src = S.picture("fix");
   }
-  $("weapons").addEventListener("click", e => { const b = e.target.closest("[data-weapon]"); if (!b || !g || g.phase !== "aim") return; const w = b.dataset.weapon, d = GAME.weapons[w]; A.start(); if (g.select(w)) { A.play("pop"); V.hint(d.text); } else V.hint(d.name + " costs " + d.price + (d.price > 1 ? " coins" : " coin")); tray(); });
-  $("superBtn").onclick = () => { if (!g || g.phase !== "aim") return; const p = g.me(), n = B.superTurns - p.charge; if (!g.super()) V.hint(`${p.hero.super.name}: ready in ${n} turn${n > 1 ? "s" : ""}`); else V.hint(p.hero.super.text); tray(); };
+  $("weapons").addEventListener("click", e => { const b = e.target.closest("[data-weapon]"); if (!b || !g || g.phase !== "aim" || locked()) return; const w = b.dataset.weapon, d = GAME.weapons[w]; A.start(); if (g.select(w)) { A.play("pop"); V.hint(d.text); } else V.hint(d.name + " costs " + d.price + (d.price > 1 ? " coins" : " coin")); tray(); });
+  $("superBtn").onclick = () => { if (!g || g.phase !== "aim" || locked()) return; const p = g.me(), n = B.superTurns - p.charge; if (!g.super()) V.hint(`${p.hero.super.name}: ready in ${n} turn${n > 1 ? "s" : ""}`); else V.hint(p.hero.super.text); tray(); };
   function openShop() {
     const p = g.me(); $("purse").innerHTML = `<b>You have ${p.coins} coins.</b> ${T.coins(B.coins)}`;
-    $("offers").innerHTML = Object.keys(B.build).map(id => { const o = g.offer(p, id); return `<button class="stop" data-buy="${id}"${o.ok ? "" : " disabled"}><img alt="" src="${S.picture(id === "launcher" ? ["catapult", "cannonArm", "dragonArm", "dragonArm"][p.tier] : id)}"><span><b>${id === "launcher" && o.next ? o.next.name : o.name}</b><small>${o.text}</small></span>${o.max ? "<b>" + (id === "fix" ? "All good" : "Done") + "</b>" : `<span class="price">${o.price}</span>`}</button>`; }).join(""); show("shop");
+    $("offers").innerHTML = Object.keys(B.build).map(id => { const o = g.offer(p, id); return `<button class="stop" data-buy="${id}"${o.ok ? "" : " disabled"}><img alt="" src="${S.picture(id === "launcher" ? ["catapult", "cannonArm", "dragonArm", "dragonArm"][p.tier] : id)}"><span><b>${id === "launcher" && o.next ? o.next.name : o.name}</b><small>${o.text}${o.left > 0 ? `. ${o.left} left this game` : ""}</small></span>${o.max ? "<b>" + (id !== "fix" ? "Done" : o.left > 0 ? "All good" : "None left") + "</b>" : `<span class="price">${o.price}</span>`}</button>`; }).join(""); show("shop");
   }
-  $("buildBtn").onclick = () => { if (g && g.phase === "aim") openShop(); };
+  $("buildBtn").onclick = () => { if (g && g.phase === "aim" && !locked()) openShop(); };
   $("offers").addEventListener("click", e => { const b = e.target.closest("[data-buy]"); if (b && g.buy(b.dataset.buy)) { flush(); openShop(); tray(); } });
   $("shopDone").onclick = () => { show("play"); tray(); };
   function hud() {
@@ -94,7 +96,7 @@
     if (["title"].includes(mode)) { if (!demo) newDemo(); demoIn -= dt; demo.gates = demo.gates.filter(q => GAME.gates[q.kind].times); demo.duck = null; if (demo.phase === "aim" && demoIn < 0) { const t = GAME.think(demo, B.rivals.easy); demo.shoot(t.angle, t.power, t); demoIn = 1.6; } spare += dt; while (spare >= 1 / 60) { demo.update(1 / 60); spare -= 1 / 60; for (const e of demo.events) if (!["coins", "bonk", "burn", "pay"].includes(e.type)) V.react(e, demo); demo.events.length = 0; } if (demo.phase === "over" && (overIn += dt) > 5) { overIn = 0; newDemo(); } V.update(dt, demo, { aim: null }); V.draw(demo, { aim: null, shop: true, quiet: true }); return; }
     if (!g || ["pick", "map", "lands"].includes(mode)) return;
     if (mode !== "paused") {
-      if (robot && mode === "play") robotTurn(dt); const slow = g.phase === "over" && overIn > 3.2 ? .4 : V.slow ? .4 : 1; spare += dt * slow; while (spare >= 1 / 60) { g.update(1 / 60); spare -= 1 / 60; flush(); }
+      if (locked() && mode === "play" && g.phase === "aim") handOver(dt); if (robot && mode === "play") robotTurn(dt); const slow = g.phase === "over" && overIn > 3.2 ? .4 : V.slow ? .4 : 1; spare += dt * slow; while (spare >= 1 / 60) { g.update(1 / 60); spare -= 1 / 60; flush(); }
       if (keyAim && mode === "play") { const k = keyAim; k.angle = clamp(k.angle + ((k.up ? 1 : 0) - (k.down ? 1 : 0)) * dt * .7, -.3, 1.55); k.power = clamp(k.power + ((k.more ? 1 : 0) - (k.less ? 1 : 0)) * dt * .45, .15, 1); ui.aim = { angle: k.angle, power: k.power }; }
       if (g.phase === "over" && !shown && (overIn -= dt) < 0) finish(); V.update(dt * slow, g, ui); hud();
     }
@@ -102,7 +104,7 @@
   }
 
   /* ---------- pull back to aim, let go to shoot ---------- */
-  const cv = $("game"), human = () => mode === "play" && g && g.phase === "aim" && !g.me().ai, reach = () => clamp(Math.min(innerWidth, innerHeight) * .36, 110, 210);
+  const cv = $("game"), human = () => mode === "play" && g && g.phase === "aim" && !g.me().ai && !locked(), reach = () => clamp(Math.min(innerWidth, innerHeight) * .36, 110, 210);
   cv.addEventListener("pointerdown", e => { A.start(); if (mode !== "play" || !g) return; if (g.phase === "fly" && !g.players[g.turn].ai) { g.tap(); flush(); return; } if (!human() || drag) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; keyAim = null; try { cv.setPointerCapture(e.pointerId); } catch {} });
   cv.addEventListener("pointermove", e => {
     if (!drag || drag.id !== e.pointerId || !human()) return; const dx = drag.x - e.clientX, dy = drag.y - e.clientY, len = Math.hypot(dx, dy), d = g.me().dir; if (len < 14) { ui.aim = null; return; }

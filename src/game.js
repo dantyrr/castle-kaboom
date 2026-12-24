@@ -34,7 +34,7 @@
       const castle = GAME.castles[o.castle], hero = GAME.heroes[o.hero], perk = { walls: 1, blast: 1, punch: 1, coins: 0, aim: 1, heal: 0, speed: 1, ...hero.perks };
       const spot = spots[side], cos = Math.cos(spot.th), sin = Math.sin(spot.th);
       const p = { side, dir: side ? -1 : 1, th: spot.th, cos, sin, ox: spot.x + sin * WHEELS, oy: spot.y - cos * WHEELS, footY: spot.y, spotX: spot.x, half: spot.half, name: o.name, ai: o.ai || null, hero, heroId: o.hero, castle, castleId: o.castle, perk, coins: B.startCoins + (o.coins || 0) + (side !== first ? B.secondPlayerCoins : 0),
-        tier: castle.startLauncher || 0, weapon: "stone", charge: 0, walls: 0, mine: 0, bubble: side !== first && !players.some(q => q.ai) ? B.secondPlayerBubble : 0, dizzy: 0, next: {}, shots: 0, hits: 0, damage: 0, blocks: [], lastBar: 1, trail: null, lastAim: null, bonked: 0 };
+        tier: castle.startLauncher || 0, weapon: "stone", charge: 0, walls: 0, mine: 0, fixes: 0, bubble: side !== first && !players.some(q => q.ai) ? B.secondPlayerBubble : 0, dizzy: 0, next: {}, shots: 0, hits: 0, damage: 0, blocks: [], lastBar: 1, trail: null, lastAim: null, bonked: 0 };
       castle.rows.forEach((line, i) => [...line].forEach((ch, c) => { if (ch === ".") return; const [kind, k] = GAME.blockKinds[ch], hp = B.blockHp * castle.hp * k * perk.walls * (o.hp || 1); p.blocks.push({ id: g.ids++, p, c, r: castle.rows.length - 1 - i, kind, hp, max: hp, burn: 0, drop: 0, lost: [], shade: (c * 7 + i * 3) % 3 }); }));
       p.plan = p.blocks.map(b => ({ ...b })); p.mid = g.world(p, 0, 90); p.full = p.blocks.reduce((n, b) => n + b.max, 0); g.players.push(p);
     });
@@ -99,7 +99,7 @@
     /* ---------- the sky gates ---------- */
     /* The lucky duck visits a spot that both players can really hit */
     function hatch() {
-      g.duck = null; if (g.round < 2 || rand() > B.duckChance) return; const fly = (p, a, q) => g.trace(p, "stone", a, q, { dt: 1 / 40 }).pts;
+      g.duck = null; if (!g.duckDay) return; const fly = (p, a, q) => g.trace(p, "stone", a, q, { dt: 1 / 40 }).pts;
       for (let n = 0; n < 14 && !g.duck; n++) {
         const pts = fly(g.players[0], .7 + rand() * .6, .7 + rand() * .28), i = 2 * Math.floor(pts.length / 2 * (.25 + rand() * .5)), x = pts[i], y = pts[i + 1];
         if (!(x > W * .28 && x < W * .72) || y > g.groundY(x) - 90 || g.gates.some(q => Math.abs(q.x - x) < 88 && Math.abs(q.y - y) < q.h / 2 + 70)) continue;
@@ -111,14 +111,18 @@
     function hangGates() {
       const good = ["big", "fire", "fast", "boom", "coins"], bad = ["tiny", "oops", "feather"], c = B.gateChance; g.gates = [];
       const hang = (kind, x, y) => g.gates.push({ id: g.ids++, x, y, h: GAME.gates[kind].h || 122, kind, hide: kind === "mystery" ? (rand() < B.mysteryGood ? pick(good, rand) : pick(bad, rand)) : null, used: 0 });
-      const a = g.launcherAt(g.players[0]), b = g.players[1].mid, dx = b.x - a.x, dy = b.y - a.y;
-      const arc = (u, deg) => { const tan = Math.tan(deg * Math.PI / 180), k = (dy + dx * tan) / (dx * dx); return { x: a.x + dx * u, y: a.y - dx * u * tan + k * (dx * u) ** 2 }; };   // a place on a good throwing path
+      const p = me(), a = g.launcherAt(p), b = foe(p).mid, dx = Math.abs(b.x - a.x), dy = b.y - a.y;
+      const arc = (u, deg) => { const tan = Math.tan(deg * Math.PI / 180), k = (dy + dx * tan) / (dx * dx); return { x: a.x + dx * u * p.dir, y: a.y - dx * u * tan + k * (dx * u) ** 2 }; };   // a place on a good throwing path
       /* The glass panels: one above the other, somewhere near the middle. The bigger the number, the smaller the panel */
       const set = B.panels[Math.min(g.round, B.panels.length) - 1];
-      if (land.stack) set.forEach((kind, i) => hang(kind, W / 2, -land.stack[i]));
+      if (land.stack) {   // over a peak: pile them up from the lowest spot. With a valley, the biggest number hides down in it
+        const list = GAME.util.shuffle([...set], rand); if (land.valley) list.sort((a, b) => (b === set.at(-1)) - (a === set.at(-1)));
+        const low = list.length < 3 && rand() < .5 ? land.stack.length - 1 : list.length - 1; let floor = 0;
+        list.forEach((kind, i) => { const h = GAME.gates[kind].h, y = i ? floor - h / 2 - 8 : -land.stack[low] + (rand() - .5) * 24, side = !land.valley ? 90 : i ? 60 : land.valley; hang(kind, W / 2 + (rand() * 2 - 1) * side, y); floor = y - h / 2; });
+      }
       else { const u = .5 + (rand() - .5) * .16, kinds = GAME.util.shuffle([...set], rand); let floor = 1e9; kinds.forEach((kind, i) => { const q = arc(u, [40, 52, 62][i + (kinds.length < 3 ? rand() < .5 : 0)] + (rand() - .5) * 5), h = GAME.gates[kind].h; q.y = Math.min(q.y, g.groundY(q.x) - 45 - h / 2, floor - h / 2 - 8); hang(kind, q.x, q.y); floor = q.y - h / 2; }); }
       const top = land.stack ? -land.stack[0] - 150 : spots[0].y - 520;
-      for (let tries = 0, n = 0; n < B.gatesPerRound && tries < 90; tries++) {
+      for (let tries = 0, n = 0; n < B.gatesPerTurn && tries < 90; tries++) {
         const { x, y } = arc(.26 + rand() * .48, 34 + rand() * 32); if (y > g.groundY(x) - 100 || y < top || g.gates.some(q => Math.hypot((q.x - x) * 1.3, q.y - y) < 150 || (Math.abs(q.x - x) < W * .13 && Math.abs(q.y - y) < W * .065))) continue;
         const roll = rand(), all = good.filter(k => !g.gates.some(q => q.kind === k)); hang(roll < c.good ? pick(all, rand) : roll < c.good + c.mystery ? "mystery" : pick(bad, rand), x, y); n++;
       }
@@ -158,7 +162,7 @@
       const b = makeBall(p, w, angle, power), pts = [], hitGates = []; let own = true;
       for (let t = 0; t < seconds; t += dt) {
         push(b, dt); const ox = b.x; b.x += b.vx * dt; b.y += b.vy * dt; pts.push(b.x, b.y);
-        if (gates) for (const q of g.gates) if (!hitGates.includes(q) && (q.x - ox) * (q.x - b.x) <= 0 && Math.abs(q.y - b.y) < q.h / 2) { hitGates.push(q); const d = GAME.gates[q.kind]; if (d.bends) d.apply(b, g); }
+        if (gates) for (const q of g.gates) if (!hitGates.includes(q) && (q.x - ox) * (q.x - b.x) <= 0 && Math.abs(q.y - b.y) < q.h / 2) { hitGates.push(q); const d = GAME.gates[q.kind]; if (d.bends) d.apply(b, g); } if (b.floats) return { pts, end: "out", x: b.x, y: b.y, hitGates };
         const o = foe(p); if (own && !inside(p, b.x, b.y, 14)) own = false;
         if (inside(o, b.x, b.y, b.r)) { const k = blockAt(o, b.x, b.y, b.r); if (k) return { pts, end: "block", block: k, x: b.x, y: b.y, vx: b.vx, vy: b.vy, hitGates }; }
         if (!own && inside(p, b.x, b.y, b.r) && blockAt(p, b.x, b.y, b.r)) return { pts, end: "own", x: b.x, y: b.y, hitGates };
@@ -210,10 +214,13 @@
       hurt(q, give, b.owner, false, b); if (give > need) { b.punch -= need / k; b.vx *= .8; b.vy *= .8; sweep(o); return false; }
       land_(b, b.x, b.y); return true;
     }
+    function drift(b) {   // hanging from a balloon: up, up and away. Nothing stops it and it hits nothing
+      b.tap = null; b.floatFor = (b.floatFor ?? 2.3 + rand() * .9) - DT; b.vx += (Math.sin(b.age * 2.4 + b.id) * 45 - b.vx) * DT * 3.5; b.vy += (-230 - b.vy) * DT * 2.6; b.x += b.vx * DT; b.y += b.vy * DT; if (b.floatFor <= 0) { b.done = true; g.lastHit = { x: b.x, y: b.y }; }
+    }
     function stepBall(b) {
       if (b.wait > 0) { b.wait -= DT; if (b.wait <= 0 && b.fresh) { b.fresh = false; g.emit("again", { x: b.x, y: b.y }); } return; }
       b.age += DT; if (b.age > 14) { b.done = true; return; }
-      if (b.walk > 0) return walk(b);
+      if (b.floats) return drift(b); if (b.walk > 0) return walk(b);
       push(b, DT); const v = Math.hypot(b.vx, b.vy), n = Math.ceil(v * DT / 9);
       if (b === g.trailBall) g.players[b.owner].trail.push(b.x, b.y);
       if (g.tapX != null && b.tap && (b.x - g.tapX) * b.dir > 0) { g.tapX = null; g.tap(); if (b.done) return; }
@@ -255,12 +262,12 @@
       const d = B.build[id]; let price = d.price, max = false;
       if (id === "launcher") { const n = B.launchers[p.tier + 1]; if (n) price = n.price; else max = true; }
       if (id === "walls") { max = p.walls >= d.max; price += p.walls * 20; } if (id === "mine") { max = p.mine >= d.max; price += p.mine * 10; } if (id === "bubble") max = p.bubble >= d.max;
-      if (id === "fix") max = p.blocks.length >= p.plan.length && p.blocks.every(b => b.hp >= b.max - .01); return { id, ...d, price, max, ok: !max && p.coins >= price, next: id === "launcher" ? B.launchers[p.tier + 1] : null };
+      const left = id === "fix" ? d.max - p.fixes : null; if (id === "fix") max = left <= 0 || (p.blocks.length >= p.plan.length && p.blocks.every(b => b.hp >= b.max - .01)); return { left, id, ...d, price, max, ok: !max && p.coins >= price, next: id === "launcher" ? B.launchers[p.tier + 1] : null };
     };
     g.buy = function (id) {
       const p = me(), o = g.offer(p, id); if (g.phase !== "aim" || !o.ok) return false; p.coins -= o.price;
       if (id === "launcher") p.tier++; if (id === "bubble") p.bubble++; if (id === "mine") p.mine++;
-      if (id === "fix") { mend(p, B.build.fix.heal); p.blocks.forEach(b => { b.burn = 0; }); rebuild(p, B.build.fix.blocks); }
+      if (id === "fix") { p.fixes++; mend(p, B.build.fix.heal); p.blocks.forEach(b => { b.burn = 0; }); rebuild(p, B.build.fix.blocks); }
       if (id === "walls") { p.walls++; const was = 1 + (p.walls - 1) * B.build.walls.more, k = (was + B.build.walls.more) / was; p.full *= k; for (const b of p.blocks) { b.hp *= k; b.max *= k; } }
       g.emit("buy", { id, side: p.side }); return true;
     };
@@ -275,7 +282,8 @@
     /* ---------- turns ---------- */
     function over() { const dead = [foe(me()), me()].find(p => g.bar(p) <= 0); if (!dead) return false; g.phase = "over"; g.winner = 1 - dead.side; g.emit("over", { side: dead.side }); return true; }
     function begin() {
-      const p = me(); if (g.turn === g.first) { g.round++; hangGates(); g.hung = g.gates.map(q => ({ ...q })); g.breeze = land.wind ? Math.round((rand() * 2 - 1) * land.wind / 10) * 10 : 0; hatch(); if (g.round === B.heatUpRound) g.emit("heat"); } else if (!p.ai || p.ai.freshGates) { g.gates = g.hung.map(q => ({ ...q })); if (g.duck) g.duck.hit = false; }   // fair: the second player gets the very same gates
+      const p = me(); if (g.turn === g.first) { g.round++; g.duckDay = g.round > 1 && rand() < B.duckChance; g.breeze = land.wind ? Math.round((rand() * 2 - 1) * land.wind / 10) * 10 : 0; if (g.round === B.heatUpRound) g.emit("heat"); }
+      const old = g.gates.map(q => ({ x: q.x, y: q.y })); hangGates(); hatch(); g.emit("swap", { old });   // new gates every turn. Both players get the same number panels and duck visits in a round, but in new places
       g.wind = (g.breeze || 0) * p.dir;   // the wind helps or hurts both players the same
       g.turns++; g.phase = "aim"; p.dizzy = Math.max(0, p.dizzy - 1); p.popped = p.wasBonked = false; foe(p).wasBonked = false;
       const bar = g.bar(p); p.charge = Math.min(B.superTurns, p.charge + (g.turns > 2 ? 1 : 0) + (p.lastBar - bar > .18 ? 1 : 0)); p.lastBar = bar;

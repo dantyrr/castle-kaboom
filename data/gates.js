@@ -14,6 +14,6 @@ GAME.gates = {
   mystery:{ label: "?",     color: "gatePurple", mystery: true, apply: () => {} },
   tiny:   { label: "tiny",  color: "gateRed", trap: true, apply: b => { b.r *= .6; b.scale *= .6; b.punch *= .5; b.blast *= .65; b.power *= .7; } },
   oops:   { label: "OOPS",  color: "gateRed", trap: true, bends: true, apply: b => { b.vx *= -.45; b.vy = -Math.abs(b.vy) * .5 - 120; } },
-  feather:{ label: "floaty", color: "gateRed", trap: true, bends: true, apply: b => { b.vx *= .72; b.vy *= .72; b.punch *= .8; } }
+  feather:{ label: "floaty", color: "gateRed", trap: true, bends: true, apply: b => { b.floats = true; } }   // a balloon carries the shot away
 };
 for (const d of Object.values(GAME.gates)) if (d.times) d.apply = (b, g) => g.multiply(b, d.times, d.worth);

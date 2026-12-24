@@ -51,6 +51,8 @@
     bubble: [0, t => { tone(t, 300, .2, { type: "sine", to: 1400, vol: .25 }); hiss(t + .15, .08, { type: "highpass", f: 3000, vol: .2 }); }],
     fire: [150, t => hiss(t, .6, { type: "bandpass", f: 500, to: 1100, q: .6, vol: .35 })],
     turn: [0, t => tune(t, [71, 76], .09, { type: "triangle", vol: .18 })],
+    tick: [0, t => tone(t, 620, .09, { type: "triangle", vol: .16 })],
+    go: [0, t => tune(t, [76, 83], .08, { type: "triangle", vol: .22 })],
     pop: [40, t => tone(t, 480, .08, { type: "sine", to: 900, vol: .16 })],
     win: [0, t => { tune(t, [64, 64, 64, 67, 71, 71, 67, 71, 76], .13, { type: "sawtooth", vol: .16 }); for (let i = 0; i < 4; i++) hiss(t + 1.2 + i * .32, .5, { f: 1600, to: 90, vol: .35 }); }],
     lose: [0, t => tune(t, [64, 62, 60, 55, 52], .22, { type: "sawtooth", vol: .14 })]

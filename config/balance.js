@@ -2,6 +2,7 @@
 window.GAME = window.GAME || {};
 GAME.balance = {
   secondPlayerBubble: 1,   // in 2 player games, whoever shoots second starts with this many bubble shields, to keep it fair
+  passSeconds: 3,          // in 2 player games, touches do nothing for this long at the start of a turn, so you can hand over the phone
   secondPlayerCoins: 0,    // extra for whoever shoots second, to keep it fair
 
   /* COINS. You get paid once, right after your shot, and a little receipt shows why. */
@@ -25,8 +26,8 @@ GAME.balance = {
   aimSeconds: 0.75,        // how much of the path the dots show
 
   /* GATES IN THE SKY */
-  panels: [["x5", "x10"], ["x5", "x10", "x20"], ["x10", "x20", "x50"]],   // the glass panels in round 1, round 2, and every round after that
-  gatesPerRound: 2,        // other gates (BIG, FIRE, traps...) that hang around the panels
+  panels: [["x5", "x10"], ["x5", "x10", "x20"], ["x10", "x20", "x50"]],   // the glass panels in round 1, round 2, and every round after that. All the gates change every turn
+  gatesPerTurn: 2,         // other gates (BIG, FIRE, traps...) that hang around the panels
   streamGap: 0.075,        // seconds between shots in a stream
   mostShots: 300,          // never more than about this many in the air (turn down for slow tablets)
   gateChance: { good: 0.55, mystery: 0.2, trap: 0.25 },
@@ -43,16 +44,16 @@ GAME.balance = {
   /* THE BUILD SHOP */
   build: {
     launcher: { name: "Better launcher", text: "Shoots farther and hits harder" },
-    fix:      { name: "Fix the castle",  text: "Mends cracks and puts blocks back", price: 4, heal: 0.35, blocks: 6 },
+    fix:      { name: "Fix the castle",  text: "Mends cracks and puts blocks back", price: 4, heal: 0.35, blocks: 6, max: 5 },   // max = how many times each player can do it in one game
     walls:    { name: "Stronger walls",  text: "Every block gets tougher", price: 5, more: 0.25, max: 3 },
     bubble:   { name: "Bubble shield",   text: "Pops the next shot that comes in", price: 5, max: 1 },
     mine:     { name: "Gold mine",       text: "1 more coin every turn", price: 3, more: 1, max: 3 }
   },
 
   /* HOW WELL THE COMPUTER PLAYS. miss = how far off it aims at first, learn = how fast it gets better, best = its smallest miss */
-  rivals: {   // freshGates: true lets this rival use gates you already used
-    easy:   { freshGates: false, label: "Squire", note: "Easier", miss: 0.075, learn: 0.86, best: 0.035, shops: 0.35, coins: 0,  hp: 0.85 },
-    hard:   { freshGates: false, label: "Knight", note: "Harder", miss: 0.042, learn: 0.75, best: 0.012, shops: 0.9,  coins: 1,  hp: 1 }
+  rivals: {
+    easy:   { label: "Squire", note: "Easier", miss: 0.12, learn: 0.86, best: 0.06, shops: 0.35, coins: 0,  hp: 0.85 },
+    hard:   { label: "Knight", note: "Harder", miss: 0.07, learn: 0.75, best: 0.03, shops: 0.9,  coins: 1,  hp: 0.95 }
   },
   helpPerLoss: 3, helpMax: 3   // after losing a battle you start with extra coins
 };

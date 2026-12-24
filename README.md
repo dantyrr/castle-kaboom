@@ -18,11 +18,14 @@ A take-turns castle game for 1 or 2 players on one phone, tablet or computer. Pu
 
 1. Press anywhere, **pull back** like a slingshot, and **let go** to shoot. A longer pull is a stronger shot. Let go close to where you started to cancel.
 2. Aim through the tall **glass panels**: x5, x10, x20 or even x50 turn a few shots into a storm. Smaller panels are worth more but harder to hit.
-3. The hoops with balloons change your shot too: BIG, FIRE, BOOM, ZOOM or 2 coins. Red ones are traps, and `?` could be either!
-4. Some shots do a trick when you **tap** while they fly.
-5. Each hero's **super power** fills up every 4 turns.
+3. The hoops with balloons change your shot too: BIG, FIRE, BOOM, ZOOM or 2 coins. Red ones are traps: "floaty" ties a balloon to your shot and carries it away. `?` could be either!
+4. The panels and hoops **move every turn**, so look before you shoot.
+5. Some shots do a trick when you **tap** while they fly.
+6. Each hero's **super power** fills up every 4 turns.
 
 The first castle to fall down loses. Knock out the bottom and the top comes down too!
+
+**2 players:** when it's the next player's turn there is a 3 second countdown. Nothing you touch does anything until it ends, so there's time to hand over the phone.
 
 On a computer you can also use the arrow keys to aim and the space bar to shoot. P or Esc pauses.
 
@@ -38,7 +41,7 @@ You get paid once, right after your shot, and a little receipt shows why:
 | Hit the lucky duck | 3 |
 | Flew through a coin gate | 2 |
 
-Spend them on a special shot (1 to 5 coins each time you use it), or tap **Build** for a bigger launcher, repairs, stronger walls, a bubble shield or a gold mine. Stones are always free, and building doesn't use up your turn.
+Spend them on a special shot (1 to 5 coins each time you use it), or tap **Build** for a bigger launcher, repairs, stronger walls, a bubble shield or a gold mine. Stones are always free, and building doesn't use up your turn. You can fix your castle 5 times in a game.
 
 ## What's in it
 
@@ -62,7 +65,7 @@ Everything you might want to change is in small text files:
 
 | To change | Edit |
 | --- | --- |
-| Coins, prices, castle strength, launcher power, how good the computer is | `config/balance.js` |
+| Coins, prices, castle strength, launcher power, how good the computer is, the hand-over countdown (`passSeconds`), how many times you can fix your castle (`max` on the `fix` line) | `config/balance.js` |
 | Colors, words, title, and your own pictures or sounds | `config/theme.js` |
 | Shots | `data/weapons.js` |
 | Gates | `data/gates.js` |
