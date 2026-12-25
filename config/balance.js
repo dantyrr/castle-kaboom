@@ -42,12 +42,12 @@ GAME.balance = {
   ],
 
   /* THE BUILD SHOP */
-  build: {
+  build: {   // step = how much the price goes up each time you buy it
     launcher: { name: "Better launcher", text: "Shoots farther and hits harder" },
     fix:      { name: "Fix the castle",  text: "Mends cracks and puts blocks back", price: 4, heal: 0.35, blocks: 6, max: 5 },   // max = how many times each player can do it in one game
-    walls:    { name: "Stronger walls",  text: "Every block gets tougher", price: 5, more: 0.25, max: 3 },
+    walls:    { name: "Stronger walls",  text: "Every block gets tougher", price: 5, step: 2, more: 0.25, max: 3 },
     bubble:   { name: "Bubble shield",   text: "Pops the next shot that comes in", price: 5, max: 1 },
-    mine:     { name: "Gold mine",       text: "1 more coin every turn", price: 3, more: 1, max: 3 }
+    mine:     { name: "Gold mine",       text: "1 more coin every turn", price: 3, step: 1, more: 1, max: 3 }
   },
 
   /* HOW WELL THE COMPUTER PLAYS. miss = how far off it aims at first, learn = how fast it gets better, best = its smallest miss */

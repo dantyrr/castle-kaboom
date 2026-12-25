@@ -219,12 +219,12 @@ GAME.balance = {
   ],
 
   /* THE BUILD SHOP */
-  build: {
+  build: {   // step = how much the price goes up each time you buy it
     launcher: { name: "Better launcher", text: "Shoots farther and hits harder" },
     fix:      { name: "Fix the castle",  text: "Mends cracks and puts blocks back", price: 4, heal: 0.35, blocks: 6, max: 5 },   // max = how many times each player can do it in one game
-    walls:    { name: "Stronger walls",  text: "Every block gets tougher", price: 5, more: 0.25, max: 3 },
+    walls:    { name: "Stronger walls",  text: "Every block gets tougher", price: 5, step: 2, more: 0.25, max: 3 },
     bubble:   { name: "Bubble shield",   text: "Pops the next shot that comes in", price: 5, max: 1 },
-    mine:     { name: "Gold mine",       text: "1 more coin every turn", price: 3, more: 1, max: 3 }
+    mine:     { name: "Gold mine",       text: "1 more coin every turn", price: 3, step: 1, more: 1, max: 3 }
   },
 
   /* HOW WELL THE COMPUTER PLAYS. miss = how far off it aims at first, learn = how fast it gets better, best = its smallest miss */
@@ -695,7 +695,7 @@ GAME.util.shuffle = (list, rand) => { for (let i = list.length - 1; i > 0; i--) 
     g.offer = function (p, id) {   // what the shop shows: price, or why you can't have it
       const d = B.build[id]; let price = d.price, max = false;
       if (id === "launcher") { const n = B.launchers[p.tier + 1]; if (n) price = n.price; else max = true; }
-      if (id === "walls") { max = p.walls >= d.max; price += p.walls * 20; } if (id === "mine") { max = p.mine >= d.max; price += p.mine * 10; } if (id === "bubble") max = p.bubble >= d.max;
+      if (id === "walls") { max = p.walls >= d.max; price += p.walls * d.step; } if (id === "mine") { max = p.mine >= d.max; price += p.mine * d.step; } if (id === "bubble") max = p.bubble >= d.max;
       const left = id === "fix" ? d.max - p.fixes : null; if (id === "fix") max = left <= 0 || (p.blocks.length >= p.plan.length && p.blocks.every(b => b.hp >= b.max - .01)); return { left, id, ...d, price, max, ok: !max && p.coins >= price, next: id === "launcher" ? B.launchers[p.tier + 1] : null };
     };
     g.buy = function (id) {

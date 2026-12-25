@@ -261,7 +261,7 @@
     g.offer = function (p, id) {   // what the shop shows: price, or why you can't have it
       const d = B.build[id]; let price = d.price, max = false;
       if (id === "launcher") { const n = B.launchers[p.tier + 1]; if (n) price = n.price; else max = true; }
-      if (id === "walls") { max = p.walls >= d.max; price += p.walls * 20; } if (id === "mine") { max = p.mine >= d.max; price += p.mine * 10; } if (id === "bubble") max = p.bubble >= d.max;
+      if (id === "walls") { max = p.walls >= d.max; price += p.walls * d.step; } if (id === "mine") { max = p.mine >= d.max; price += p.mine * d.step; } if (id === "bubble") max = p.bubble >= d.max;
       const left = id === "fix" ? d.max - p.fixes : null; if (id === "fix") max = left <= 0 || (p.blocks.length >= p.plan.length && p.blocks.every(b => b.hp >= b.max - .01)); return { left, id, ...d, price, max, ok: !max && p.coins >= price, next: id === "launcher" ? B.launchers[p.tier + 1] : null };
     };
     g.buy = function (id) {
